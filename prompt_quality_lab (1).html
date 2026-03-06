@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Quality Lab</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-strong: #ffffff;
+      --text: #17212b;
+      --muted: #5d6b7c;
+      --line: #d9e3ef;
+      --accent: #4f46e5;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --success: #0f9d58;
+      --warning: #b7791f;
+      --danger: #c2410c;
+      --info: #2563eb;
+      --shadow: 0 18px 45px rgba(23, 33, 43, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(79,70,229,0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(15,118,110,0.1), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100%;
+    }
+
+    body { padding: 24px; }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(247,249,253,0.92));
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: var(--shadow);
+      border-radius: 30px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 22px;
+      align-items: stretch;
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 3.8vw, 3.3rem);
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.03rem;
+      line-height: 1.6;
+      max-width: 70ch;
+    }
+
+    .hero-card,
+    .panel,
+    .mini-panel,
+    .demo-note,
+    .example-box,
+    .coach-box,
+    .tips-box,
+    .completion-box {
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 30px rgba(23, 33, 43, 0.05);
+      border-radius: var(--radius-xl);
+    }
+
+    .hero-card {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: #e8edf5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 260ms ease;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.95fr) minmax(420px, 1.4fr);
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 22px;
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h2,
+    .panel h3,
+    .panel h4 {
+      margin-top: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .microcopy {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .step-card,
+    .scenario-btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(23, 33, 43, 0.04);
+    }
+
+    .scenario-btn {
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      margin-top: 12px;
+    }
+
+    .scenario-btn:hover,
+    .scenario-btn:focus-visible,
+    .mode-btn:hover,
+    .mode-btn:focus-visible,
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .scenario-btn:hover,
+    .scenario-btn:focus-visible,
+    .scenario-btn.active {
+      border-color: rgba(79,70,229,0.45);
+      box-shadow: 0 10px 22px rgba(79,70,229,0.1);
+      background: linear-gradient(180deg, rgba(79,70,229,0.08), rgba(255,255,255,0.98));
+    }
+
+    .step-card strong,
+    .scenario-title {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+
+    .scenario-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .mode-btn.active {
+      background: rgba(79,70,229,0.11);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: #3453a4;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .prompt-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      background: #fff;
+      display: grid;
+      gap: 12px;
+      min-height: 100%;
+    }
+
+    .prompt-level {
+      display: inline-flex;
+      align-self: start;
+      width: fit-content;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+    }
+
+    .weak { background: rgba(194,65,12,0.1); color: var(--danger); }
+    .better { background: rgba(183,121,31,0.12); color: var(--warning); }
+    .excellent { background: rgba(15,157,88,0.1); color: var(--success); }
+
+    .prompt-text,
+    textarea {
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 1px solid #e8edf5;
+      padding: 14px;
+      color: #223142;
+      line-height: 1.6;
+      font-size: 0.96rem;
+      white-space: pre-wrap;
+    }
+
+    .prompt-text {
+      min-height: 185px;
+    }
+
+    .demo-note,
+    .coach-box,
+    .tips-box,
+    .completion-box,
+    .mini-panel,
+    .example-box {
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .example-box h4,
+    .mini-panel h4 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+    }
+
+    .example-box p,
+    .mini-panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .check-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .practice-layout {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .practice-header {
+      display: grid;
+      gap: 6px;
+    }
+
+    .scenario-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      outline: 2px solid rgba(79,70,229,0.18);
+      border-color: rgba(79,70,229,0.4);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #675cff);
+      color: white;
+      box-shadow: 0 12px 28px rgba(79,70,229,0.22);
+    }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: #f3f6fb;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .coach-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .coach-status {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(37,99,235,0.1);
+      color: var(--info);
+    }
+
+    .advice-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .advice-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .advice-item strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .advice-item p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .helper-line {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(15,118,110,0.07);
+      border: 1px solid rgba(15,118,110,0.18);
+      border-radius: 14px;
+      color: #155e57;
+      line-height: 1.55;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding-bottom: 10px;
+    }
+
+    @media (max-width: 1080px) {
+      .hero,
+      .layout,
+      .demo-grid,
+      .compare-grid,
+      .scenario-specs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 14px; }
+      .hero, .panel, .hero-card { padding: 18px; border-radius: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Prompt Writing Practice</div>
+        <h1>Prompt Quality Lab</h1>
+        <p>
+          Learn what makes a prompt stronger, then practise writing your own.
+          This lab starts with guided demo examples and then moves into coaching mode, where learners type a prompt and receive practical advice for improving it.
+        </p>
+      </div>
+      <div class="hero-card">
+        <div>
+          <strong>How this version works</strong>
+          <div class="microcopy" style="margin-top:8px;">
+            First study three worked examples. Then switch to practice mode and write prompts for new small-business scenarios. The app does not grade the learner. It gives improvement advice instead.
+          </div>
+        </div>
+        <div class="pill-row">
+          <span class="pill">3 demo examples</span>
+          <span class="pill">2 practice scenarios</span>
+          <span class="pill">Coaching, not scoring</span>
+        </div>
+        <div>
+          <div class="progress-wrap">
+            <strong>Journey progress</strong>
+            <span id="progressText">Step 1 of 2</span>
+          </div>
+          <div class="progress-bar" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <h2>Learning path</h2>
+        <p class="microcopy">
+          The first phase shows learners how prompts improve. The second phase asks them to write prompts themselves and reflect on what is still missing.
+        </p>
+
+        <div class="step-list">
+          <div class="step-card">
+            <strong>Step 1: Study examples</strong>
+            <div class="scenario-meta">See weak, stronger, and strongest prompt versions side by side, with teaching notes explaining what improved.</div>
+          </div>
+          <div class="step-card">
+            <strong>Step 2: Practise writing</strong>
+            <div class="scenario-meta">Choose a fresh scenario, write your own prompt, and receive specific advice on how to improve it.</div>
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <button class="mode-btn active" id="demoModeBtn">Study examples</button>
+          <button class="mode-btn" id="practiceModeBtn">Practise writing</button>
+        </div>
+
+        <div class="mini-panel">
+          <h4>What makes the strongest prompt stronger?</h4>
+          <p>
+            The strongest prompt usually names the task, gives business context, identifies the audience, sets the tone, adds practical constraints, and explains what a useful result should look like.
+          </p>
+        </div>
+
+        <div class="mini-panel">
+          <h4>What the learner should notice</h4>
+          <p>
+            Better prompts are not longer just for the sake of it. They include the details that help the AI produce a more useful first draft.
+          </p>
+        </div>
+
+        <div id="sidebarScenarioList"></div>
+      </aside>
+
+      <main class="panel">
+        <div id="demoView">
+          <div class="section-tag" id="demoTag">Demo example 1 of 3</div>
+          <h2 id="demoHeading">Loading demo...</h2>
+          <p class="microcopy" id="demoDescription"></p>
+
+          <div class="demo-grid" id="demoGrid"></div>
+
+          <div class="demo-note">
+            <h3>Why the strongest prompt is better</h3>
+            <div id="demoTeachingNote" class="microcopy"></div>
+            <div class="compare-grid">
+              <div class="example-box">
+                <h4>What the weak version is missing</h4>
+                <p id="weakMissing"></p>
+              </div>
+              <div class="example-box">
+                <h4>What the strongest version adds</h4>
+                <p id="excellentAdds"></p>
+              </div>
+            </div>
+            <div class="check-list" id="demoChecklist"></div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="nextDemoBtn">Next demo</button>
+            <button class="btn btn-secondary" id="jumpPracticeBtn">Move to practice</button>
+          </div>
+        </div>
+
+        <div id="practiceView" style="display:none;">
+          <div class="section-tag" id="practiceTag">Practice scenario 1 of 2</div>
+          <h2 id="practiceHeading">Loading practice scenario...</h2>
+          <p class="microcopy" id="practiceDescription"></p>
+
+          <div class="practice-layout">
+            <div class="practice-header">
+              <div class="scenario-specs" id="practiceSpecs"></div>
+            </div>
+
+            <div>
+              <label for="promptInput"><strong>Write your prompt</strong></label>
+              <div class="microcopy" style="margin:8px 0 10px;">
+                Write the prompt you would give to an AI tool for this scenario. Aim for a useful real-world result, not just a technically correct instruction.
+              </div>
+              <textarea id="promptInput" placeholder="Type your prompt here..."></textarea>
+            </div>
+
+            <div class="action-row">
+              <button class="btn btn-primary" id="reviewBtn">Review my prompt</button>
+              <button class="btn btn-secondary" id="showStarterBtn">Show a starter scaffold</button>
+              <button class="btn btn-ghost" id="clearPromptBtn">Clear</button>
+            </div>
+
+            <div class="coach-box">
+              <div class="coach-header">
+                <h3 style="margin:0;">Improvement advice</h3>
+                <span class="coach-status" id="coachStatus">Waiting for a learner prompt</span>
+              </div>
+              <div id="coachContent" class="microcopy" style="margin-top:12px;">
+                When the learner submits a prompt, the app will highlight what is already useful and what could be added to make the prompt more effective for this scenario.
+              </div>
+            </div>
+
+            <div class="tips-box">
+              <h3>Quick prompt-building checklist</h3>
+              <div class="check-list">
+                <div class="check-item">Have you said exactly what you want the AI to create or do?</div>
+                <div class="check-item">Have you explained who the business or audience is?</div>
+                <div class="check-item">Have you included tone, length, platform, structure, or format if those matter?</div>
+                <div class="check-item">Have you made it clear what a useful answer should help the business achieve?</div>
+              </div>
+            </div>
+
+            <div class="completion-box">
+              <h3>After reviewing</h3>
+              <p class="microcopy">
+                Encourage learners to revise their prompt once, then compare the revised version to their first draft. That makes the learning active instead of passive.
+              </p>
+              <div class="action-row">
+                <button class="btn btn-secondary" id="nextPracticeBtn">Next practice scenario</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <div class="footer-note">
+      Prompt Quality Lab: a browser-based teaching app for understanding prompt quality through guided comparison and coached practice.
+    </div>
+  </div>
+
+  <script>
+    const demoScenarios = [
+      {
+        title: "Write a Facebook post for a local bakery",
+        description: "A small bakery wants a short Facebook post promoting its new weekend cinnamon buns.",
+        prompts: [
+          {
+            level: "weak",
+            label: "Weak version",
+            text: "Write a post about cinnamon buns."
+          },
+          {
+            level: "better",
+            label: "Stronger version",
+            text: "Write a friendly Facebook post for a local bakery promoting new cinnamon buns this weekend."
+          },
+          {
+            level: "excellent",
+            label: "Strongest version",
+            text: "Write a warm, friendly Facebook post for a family-run bakery in York promoting our new weekend cinnamon buns. The audience is local adults and parents who enjoy handmade treats. Keep it under 90 words, make it sound inviting rather than salesy, and end with a gentle call to visit us on Saturday morning."
+          }
+        ],
+        teachingNote: "The strongest version is better because it does not simply ask for a post. It explains the type of business, the audience, the tone, the length, and the exact feel of the result. That gives the AI enough direction to produce something the bakery could genuinely use.",
+        weakMissing: "The weak version does not mention the platform, the business identity, the audience, the desired tone, or what the post is supposed to achieve.",
+        excellentAdds: "The strongest version adds place, business style, audience, tone, word count, and a gentle call to action, which makes the output much more usable.",
+        checklist: [
+          "The task is specific: write a Facebook post.",
+          "The audience is clear: local adults and parents.",
+          "The tone is defined: warm and inviting, not salesy.",
+          "The output is constrained: under 90 words with a soft call to action."
+        ]
+      },
+      {
+        title: "Draft an email reply to a customer complaint",
+        description: "A small online shop needs to reply to a customer whose order arrived late.",
+        prompts: [
+          {
+            level: "weak",
+            label: "Weak version",
+            text: "Reply to a customer who is annoyed."
+          },
+          {
+            level: "better",
+            label: "Stronger version",
+            text: "Write a polite email reply to a customer whose parcel arrived late and who is unhappy with the service."
+          },
+          {
+            level: "excellent",
+            label: "Strongest version",
+            text: "Write a concise customer service email for an independent skincare shop replying to a customer whose parcel arrived 4 days late. Apologise clearly, acknowledge the frustration, explain that the courier experienced delays without sounding defensive, and offer a 10% discount code for their next order. Keep the tone calm, respectful, and human."
+          }
+        ],
+        teachingNote: "The strongest version does more than describe a problem. It also tells the AI what emotional tone to strike, what explanation to include, and what practical next step the business wants to offer.",
+        weakMissing: "The weak version gives almost no context. It does not explain the business, the issue, the tone, or what the reply should achieve.",
+        excellentAdds: "The strongest version adds brand context, a specific delay, the right emotional approach, and a concrete goodwill gesture.",
+        checklist: [
+          "The business context is included.",
+          "The problem is specific, not vague.",
+          "The emotional tone is guided.",
+          "The email has a clear job to do: apologise, explain, and rebuild trust."
+        ]
+      },
+      {
+        title: "Generate blog ideas for a fitness coach",
+        description: "A self-employed fitness coach wants blog ideas that could attract potential clients.",
+        prompts: [
+          {
+            level: "weak",
+            label: "Weak version",
+            text: "Give me some blog ideas."
+          },
+          {
+            level: "better",
+            label: "Stronger version",
+            text: "Give me blog ideas for a fitness coach."
+          },
+          {
+            level: "excellent",
+            label: "Strongest version",
+            text: "Suggest 8 blog post ideas for a self-employed fitness coach who works with busy professionals in their 30s and 40s. The goal is to build trust and attract people who feel intimidated by gyms. Make the ideas practical, encouraging, and suitable for a blog on a small business website. Include a one-line explanation for each idea."
+          }
+        ],
+        teachingNote: "The strongest version works because it tells the AI who the coach serves, what emotional barrier the audience has, and what kind of ideas would be commercially useful rather than generic.",
+        weakMissing: "The weak version is so broad that the AI has to guess the industry, audience, purpose, and style of content.",
+        excellentAdds: "The strongest version adds the audience type, business goal, emotional barrier, desired tone, number of ideas, and output format.",
+        checklist: [
+          "The audience is defined.",
+          "The business goal is clear.",
+          "The ideas are shaped by real customer needs.",
+          "The output format is specified."
+        ]
+      }
+    ];
+
+    const practiceScenarios = [
+      {
+        title: "Create Instagram caption ideas for a handmade jewellery brand",
+        description: "A jewellery maker wants captions for a new product launch on Instagram.",
+        business: "Independent handmade jewellery brand",
+        audience: "Women aged 25 to 45 who like thoughtful gifts and independent makers",
+        output: "5 caption ideas for Instagram",
+        usefulConstraints: ["tone of voice", "product inspiration", "caption length", "gentle call to action"],
+        goal: "Create captions that feel on-brand and encourage people to explore the collection.",
+        starter: "Write 5 Instagram captions for a handmade jewellery brand launching a new necklace collection. The audience is..."
+      },
+      {
+        title: "Summarise messy meeting notes into actions",
+        description: "A small business owner wants to turn messy notes into a practical action list.",
+        business: "Small business owner with limited time",
+        audience: "The owner and possibly one or two team members",
+        output: "A clear action summary",
+        usefulConstraints: ["organised sections", "plain language", "priority order", "quick scanning"],
+        goal: "Turn messy information into something the business can act on immediately.",
+        starter: "Turn these meeting notes into a clear action summary for a small business owner. Organise the output into..."
+      }
+    ];
+
+    let currentMode = 'demo';
+    let currentDemo = 0;
+    let currentPractice = 0;
+    const learnerDrafts = practiceScenarios.map(() => '');
+
+    const progressText = document.getElementById('progressText');
+    const progressFill = document.getElementById('progressFill');
+    const sidebarScenarioList = document.getElementById('sidebarScenarioList');
+
+    const demoView = document.getElementById('demoView');
+    const practiceView = document.getElementById('practiceView');
+    const demoModeBtn = document.getElementById('demoModeBtn');
+    const practiceModeBtn = document.getElementById('practiceModeBtn');
+
+    const demoTag = document.getElementById('demoTag');
+    const demoHeading = document.getElementById('demoHeading');
+    const demoDescription = document.getElementById('demoDescription');
+    const demoGrid = document.getElementById('demoGrid');
+    const demoTeachingNote = document.getElementById('demoTeachingNote');
+    const weakMissing = document.getElementById('weakMissing');
+    const excellentAdds = document.getElementById('excellentAdds');
+    const demoChecklist = document.getElementById('demoChecklist');
+    const nextDemoBtn = document.getElementById('nextDemoBtn');
+    const jumpPracticeBtn = document.getElementById('jumpPracticeBtn');
+
+    const practiceTag = document.getElementById('practiceTag');
+    const practiceHeading = document.getElementById('practiceHeading');
+    const practiceDescription = document.getElementById('practiceDescription');
+    const practiceSpecs = document.getElementById('practiceSpecs');
+    const promptInput = document.getElementById('promptInput');
+    const reviewBtn = document.getElementById('reviewBtn');
+    const showStarterBtn = document.getElementById('showStarterBtn');
+    const clearPromptBtn = document.getElementById('clearPromptBtn');
+    const coachStatus = document.getElementById('coachStatus');
+    const coachContent = document.getElementById('coachContent');
+    const nextPracticeBtn = document.getElementById('nextPracticeBtn');
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isDemo = mode === 'demo';
+      demoView.style.display = isDemo ? 'block' : 'none';
+      practiceView.style.display = isDemo ? 'none' : 'block';
+      demoModeBtn.classList.toggle('active', isDemo);
+      practiceModeBtn.classList.toggle('active', !isDemo);
+      renderProgress();
+      renderSidebar();
+      if (isDemo) {
+        renderDemo();
+      } else {
+        renderPractice();
+      }
+    }
+
+    function renderProgress() {
+      if (currentMode === 'demo') {
+        progressText.textContent = 'Step 1 of 2';
+        progressFill.style.width = '50%';
+      } else {
+        progressText.textContent = 'Step 2 of 2';
+        progressFill.style.width = '100%';
+      }
+    }
+
+    function renderSidebar() {
+      if (currentMode === 'demo') {
+        sidebarScenarioList.innerHTML = `
+          <div class="mini-panel">
+            <h4>Demo examples</h4>
+            ${demoScenarios.map((scenario, index) => `
+              <button class="scenario-btn ${index === currentDemo ? 'active' : ''}" data-demo-index="${index}">
+                <div class="scenario-title">${scenario.title}</div>
+                <div class="scenario-meta">${scenario.description}</div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        sidebarScenarioList.querySelectorAll('[data-demo-index]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentDemo = Number(btn.dataset.demoIndex);
+            renderDemo();
+            renderSidebar();
+          });
+        });
+      } else {
+        sidebarScenarioList.innerHTML = `
+          <div class="mini-panel">
+            <h4>Practice scenarios</h4>
+            ${practiceScenarios.map((scenario, index) => `
+              <button class="scenario-btn ${index === currentPractice ? 'active' : ''}" data-practice-index="${index}">
+                <div class="scenario-title">${scenario.title}</div>
+                <div class="scenario-meta">${scenario.description}</div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        sidebarScenarioList.querySelectorAll('[data-practice-index]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentPractice = Number(btn.dataset.practiceIndex);
+            renderPractice();
+            renderSidebar();
+          });
+        });
+      }
+    }
+
+    function renderDemo() {
+      const scenario = demoScenarios[currentDemo];
+      demoTag.textContent = `Demo example ${currentDemo + 1} of ${demoScenarios.length}`;
+      demoHeading.textContent = scenario.title;
+      demoDescription.textContent = scenario.description;
+      nextDemoBtn.textContent = currentDemo === demoScenarios.length - 1 ? 'Go to practice' : 'Next demo';
+
+      demoGrid.innerHTML = scenario.prompts.map(prompt => `
+        <article class="prompt-card">
+          <div class="prompt-level ${prompt.level}">${prompt.label}</div>
+          <div class="prompt-text">${escapeHtml(prompt.text)}</div>
+        </article>
+      `).join('');
+
+      demoTeachingNote.textContent = scenario.teachingNote;
+      weakMissing.textContent = scenario.weakMissing;
+      excellentAdds.textContent = scenario.excellentAdds;
+      demoChecklist.innerHTML = scenario.checklist.map(item => `<div class="check-item">${item}</div>`).join('');
+    }
+
+    function renderPractice() {
+      const scenario = practiceScenarios[currentPractice];
+      practiceTag.textContent = `Practice scenario ${currentPractice + 1} of ${practiceScenarios.length}`;
+      practiceHeading.textContent = scenario.title;
+      practiceDescription.textContent = scenario.description;
+      promptInput.value = learnerDrafts[currentPractice] || '';
+      practiceSpecs.innerHTML = `
+        <div class="example-box">
+          <h4>Business context</h4>
+          <p>${scenario.business}</p>
+        </div>
+        <div class="example-box">
+          <h4>Audience</h4>
+          <p>${scenario.audience}</p>
+        </div>
+        <div class="example-box">
+          <h4>Useful output</h4>
+          <p>${scenario.output}</p>
+        </div>
+        <div class="example-box">
+          <h4>Main goal</h4>
+          <p>${scenario.goal}</p>
+        </div>
+      `;
+
+      if (!learnerDrafts[currentPractice]) {
+        resetCoachBox();
+      }
+    }
+
+    function resetCoachBox() {
+      coachStatus.textContent = 'Waiting for a learner prompt';
+      coachContent.innerHTML = 'When the learner submits a prompt, the app will highlight what is already useful and what could be added to make the prompt more effective for this scenario.';
+    }
+
+    function analysePrompt(prompt, scenario) {
+      const text = prompt.toLowerCase();
+      const advice = [];
+      const strengths = [];
+
+      const checks = {
+        task: /(write|create|draft|summari[sz]e|turn|generate|suggest)/.test(text),
+        audience: /(audience|customers|parents|women|professionals|owner|team|local|aged|for)/.test(text),
+        tone: /(tone|friendly|warm|professional|calm|respectful|elegant|clear|plain)/.test(text),
+        format: /(instagram|facebook|email|blog|bullet|captions|post|summary|sections|under|words|list)/.test(text),
+        goal: /(goal|so that|to help|encourage|attract|build trust|visit|action|useful|quickly)/.test(text),
+        context: prompt.split(/\s+/).length >= 18
+      };
+
+      if (checks.task) {
+        strengths.push('You have clearly asked the AI to do a specific task.');
+      } else {
+        advice.push({
+          title: 'Name the task more clearly',
+          body: 'Say exactly what you want the AI to produce, such as captions, an email reply, a summary, or blog ideas.'
+        });
+      }
+
+      if (checks.context) {
+        strengths.push('You have included more than a bare minimum of context, which helps reduce generic output.');
+      } else {
+        advice.push({
+          title: 'Add more context',
+          body: 'Right now the prompt is quite sparse. Add details about the business, the product or situation, and why this task matters.'
+        });
+      }
+
+      if (checks.audience) {
+        strengths.push('You have given some signal about who the output is for.');
+      } else {
+        advice.push({
+          title: 'Make the audience visible',
+          body: `Mention who this is aimed at. For this scenario, the audience is: ${scenario.audience.toLowerCase()}.`
+        });
+      }
+
+      if (checks.tone) {
+        strengths.push('You have given at least some guidance on tone or style.');
+      } else {
+        advice.push({
+          title: 'Set the tone',
+          body: 'Add the tone you want, such as warm, calm, elegant, practical, plain-English, or professional.'
+        });
+      }
+
+      if (checks.format) {
+        strengths.push('You have hinted at the format or structure of the output.');
+      } else {
+        advice.push({
+          title: 'Specify the format',
+          body: `Tell the AI what the output should look like, for example: ${scenario.output.toLowerCase()}.`
+        });
+      }
+
+      if (checks.goal) {
+        strengths.push('Your prompt gives some sense of what success looks like.');
+      } else {
+        advice.push({
+          title: 'Explain the business goal',
+          body: `Add what the output should help achieve. In this scenario, the goal is to ${scenario.goal.charAt(0).toLowerCase() + scenario.goal.slice(1)}`
+        });
+      }
+
+      const hasUsefulConstraint = scenario.usefulConstraints.some(item => text.includes(item.split(' ')[0]));
+      if (!hasUsefulConstraint) {
+        advice.push({
+          title: 'Add one or two practical constraints',
+          body: `Useful constraints here could include: ${scenario.usefulConstraints.join(', ')}.`
+        });
+      } else {
+        strengths.push('You have started to add practical constraints, which makes the prompt more usable.');
+      }
+
+      return { advice, strengths };
+    }
+
+    function reviewCurrentPrompt() {
+      const scenario = practiceScenarios[currentPractice];
+      const draft = promptInput.value.trim();
+      learnerDrafts[currentPractice] = draft;
+
+      if (!draft) {
+        coachStatus.textContent = 'No prompt entered yet';
+        coachContent.innerHTML = '<div class="microcopy">Add a learner prompt first so the app can offer improvement advice.</div>';
+        return;
+      }
+
+      const result = analysePrompt(draft, scenario);
+      coachStatus.textContent = 'Advice ready';
+
+      const strengthsHtml = result.strengths.length
+        ? `
+          <div class="helper-line"><strong>What is already working:</strong><br>${result.strengths.join(' ')}</div>
+        `
+        : '';
+
+      const adviceHtml = result.advice.length
+        ? `<div class="advice-list">${result.advice.map(item => `
+            <div class="advice-item">
+              <strong>${item.title}</strong>
+              <p>${item.body}</p>
+            </div>
+          `).join('')}</div>`
+        : `
+          <div class="helper-line">
+            Your prompt already includes most of the important ingredients for this scenario. Try one final improvement pass by tightening the wording and checking whether every detail truly helps the AI produce a more useful result.
+          </div>
+        `;
+
+      coachContent.innerHTML = `
+        <div class="microcopy">Here is coaching feedback based on the prompt you wrote for this scenario.</div>
+        ${strengthsHtml}
+        ${adviceHtml}
+      `;
+    }
+
+    demoModeBtn.addEventListener('click', () => setMode('demo'));
+    practiceModeBtn.addEventListener('click', () => setMode('practice'));
+
+    nextDemoBtn.addEventListener('click', () => {
+      if (currentDemo < demoScenarios.length - 1) {
+        currentDemo += 1;
+        renderDemo();
+        renderSidebar();
+      } else {
+        setMode('practice');
+      }
+    });
+
+    jumpPracticeBtn.addEventListener('click', () => setMode('practice'));
+
+    reviewBtn.addEventListener('click', reviewCurrentPrompt);
+
+    showStarterBtn.addEventListener('click', () => {
+      const scenario = practiceScenarios[currentPractice];
+      if (!promptInput.value.trim()) {
+        promptInput.value = scenario.starter;
+        learnerDrafts[currentPractice] = promptInput.value;
+      }
+      promptInput.focus();
+    });
+
+    clearPromptBtn.addEventListener('click', () => {
+      promptInput.value = '';
+      learnerDrafts[currentPractice] = '';
+      resetCoachBox();
+    });
+
+    nextPracticeBtn.addEventListener('click', () => {
+      currentPractice = (currentPractice + 1) % practiceScenarios.length;
+      renderPractice();
+      renderSidebar();
+    });
+
+    promptInput.addEventListener('input', () => {
+      learnerDrafts[currentPractice] = promptInput.value;
+    });
+
+    renderProgress();
+    renderSidebar();
+    renderDemo();
+  </script>
+</body>
+</html>
